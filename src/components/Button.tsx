@@ -31,6 +31,8 @@ export function Button({
   );
 }
 
+Button.displayName = 'Button';
+
 const styles = StyleSheet.create({
   button: {
     paddingVertical: 12,

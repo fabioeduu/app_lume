@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from 'react-native';
 import Container from './Container';
 
-export default function Chat() {
+function Chat() {
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState([
     {
@@ -151,3 +151,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
+
+Chat.displayName = 'Chat';
+
+export default Chat;

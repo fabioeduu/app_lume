@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import Container from './Container';
 
-export default function Checkin() {
+function Checkin() {
   const handleCheckIn = () => {
     alert('Check-in emocional registrado!');
   };
@@ -130,3 +130,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
+
+Checkin.displayName = 'Checkin';
+
+export default Checkin;
