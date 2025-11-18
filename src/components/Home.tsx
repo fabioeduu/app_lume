@@ -47,7 +47,7 @@ function Home() {
             onPress={() => router.navigate('/chat')}
           >
             <Text style={styles.buttonEmoji}>💬</Text>
-            <Text style={styles.buttonText}>Coach IA</Text>
+            <Text style={styles.buttonText}>Lume IA</Text>
           </TouchableOpacity>
 
           <TouchableOpacity

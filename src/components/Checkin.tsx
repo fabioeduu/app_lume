@@ -21,10 +21,13 @@ const EMOTIONS = [
   { emoji: '😤', label: 'Frustrado', id: 'frustrated' },
 ];
 
-const EmotionSelector = ({ selected, onSelect, hideLabels = false }: { selected: string | null; onSelect: (id: string) => void; hideLabels?: boolean }) => (
+const EmotionSelector = ({ selected, onSelect, hideLabels = false }:
+   { selected: string | null; onSelect: (id: string) => void; hideLabels?: boolean }) => (
   <View style={styles.emotionsGrid}>
     {EMOTIONS.map(e => (
-      <TouchableOpacity key={e.id} style={[styles.emotionButton, selected === e.id && styles.emotionButtonSelected]} onPress={() => onSelect(e.id)}>
+      <TouchableOpacity key={e.id} style={[styles.emotionButton, 
+      selected === e.id && styles.emotionButtonSelected]} onPress={() => onSelect(e.id)}>
+        
         <Text style={styles.emotionEmoji}>{e.emoji}</Text>
         {!hideLabels && <Text style={styles.emotionLabel}>{e.label}</Text>}
       </TouchableOpacity>

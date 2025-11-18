@@ -63,20 +63,17 @@ function Chat() {
     setIsLoading(true);
 
     try {
-      // Add user message
+
       let updatedMessages = await addMessageToHistory(messages, userText, 'user');
       setMessages(updatedMessages);
 
-      // Get AI response
       const aiResponse = await sendChatMessage(userText, updatedMessages);
 
-      // Add AI message
       updatedMessages = await addMessageToHistory(updatedMessages, aiResponse, 'ia');
       setMessages(updatedMessages);
     } catch (error: any) {
       const errorMessage = error?.message || 'Erro ao enviar mensagem';
-      
-      // Show user-friendly error
+   
       if (errorMessage.includes('API key')) {
         Alert.alert(
           'Configuração Necessária',

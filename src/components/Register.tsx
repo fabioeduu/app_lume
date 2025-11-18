@@ -69,7 +69,7 @@ function Register() {
       });
 
       Alert.alert('Sucesso', 'Cadastro realizado com sucesso!');
-      router.push('/(auth)');
+      router.navigate('/(auth)');
       
     } catch (err) {
       Alert.alert('Erro', err instanceof Error ? err.message : 'Erro ao cadastrar');

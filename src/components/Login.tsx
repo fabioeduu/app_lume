@@ -44,7 +44,7 @@ function Login() {
   };
 
   const handleRegister = () => {
-    router.push('/(auth)/register');
+    router.navigate('/(auth)/register');
   };
 
   return (

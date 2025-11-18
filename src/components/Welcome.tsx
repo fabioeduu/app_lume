@@ -19,7 +19,7 @@ function Welcome() {
         </Text>
         <TouchableOpacity 
           style={styles.button}
-          onPress={() => router.push('/(auth)/login')}
+          onPress={() => router.navigate('/(auth)/login')}
         >
           <Text style={styles.buttonText}>Começar</Text>
         </TouchableOpacity>
