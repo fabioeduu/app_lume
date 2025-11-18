@@ -27,14 +27,6 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": [
-      [
-        "expo-router",
-        {
-          "origin": "src/app"
-        }
-      ],
-      "expo-font"
-    ]
+    "plugins": ["expo-font"]
   }
 }
