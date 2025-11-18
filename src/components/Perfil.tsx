@@ -1,72 +1,109 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import Container from './Container';
+import { Footer } from './Footer';
+import { useAuth } from '../context/AuthContext';
+import { getAllCheckins, countCheckins } from '../api/checkin';
+import { loadChatHistory } from '../api/chat';
 
 function Perfil() {
+  const router = useRouter();
+  const { user, logout } = useAuth();
+  const [checkinCount, setCheckinCount] = useState(0);
+  const [diasAtivos, setDiasAtivos] = useState(0);
+  const [conversasCount, setConversasCount] = useState(0);
+
+  useEffect(() => {
+    loadStats();
+  }, []);
+
+  const loadStats = async () => {
+    try {
+      const total = await countCheckins();
+      setCheckinCount(total);
+
+      const allCheckins = await getAllCheckins();
+      const diasUnicos = new Set(allCheckins.map(c => c.date));
+      setDiasAtivos(diasUnicos.size);
+
+      const chatHistory = await loadChatHistory();
+      setConversasCount(chatHistory.length);
+    } catch (error) {
+      console.error('Erro ao carregar stats:', error);
+    }
+  };
+
+  const handleLogout = () => {
+    Alert.alert('Sair da Conta', 'Tem certeza que deseja sair?', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Sair',
+        style: 'destructive',
+        onPress: async () => {
+          await logout();
+          router.replace('/(auth)');
+        },
+      },
+    ]);
+  };
+
   return (
     <Container>
-      <ScrollView contentContainerStyle={styles.content}>
+      <View style={styles.content}>
         <View style={styles.profileHeader}>
           <View style={styles.avatar}>
             <Ionicons name="person" size={60} color="#007AFF" />
           </View>
-          <Text style={styles.profileName}>Usuário</Text>
-          <Text style={styles.profileEmail}>usuario@email.com</Text>
+          <Text style={styles.profileName}>{user?.nome || 'Usuário'}</Text>
+          <Text style={styles.profileEmail}>{user?.email || 'usuario@email.com'}</Text>
+        </View>
+
+        <View style={styles.infoCard}>
+          <View style={styles.infoRow}>
+            <Text style={styles.infoLabel}>CPF:</Text>
+            <Text style={styles.infoValue}>{user?.cpf || 'Não informado'}</Text>
+          </View>
+          <View style={styles.infoRow}>
+            <Text style={styles.infoLabel}>Endereço:</Text>
+            <Text style={styles.infoValue}>{user?.endereco || 'Não informado'}</Text>
+          </View>
         </View>
 
         <View style={styles.statsContainer}>
           <View style={styles.stat}>
-            <Text style={styles.statNumber}>15</Text>
+            <Text style={styles.statNumber}>{checkinCount}</Text>
             <Text style={styles.statLabel}>Check-ins</Text>
           </View>
           <View style={styles.stat}>
-            <Text style={styles.statNumber}>8</Text>
+            <Text style={styles.statNumber}>{conversasCount}</Text>
             <Text style={styles.statLabel}>Conversas</Text>
           </View>
           <View style={styles.stat}>
-            <Text style={styles.statNumber}>5</Text>
+            <Text style={styles.statNumber}>{diasAtivos}</Text>
             <Text style={styles.statLabel}>Dias</Text>
           </View>
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Configurações</Text>
-          
-          <TouchableOpacity style={styles.menuItem}>
-            <Ionicons name="settings-outline" size={20} color="#007AFF" />
-            <Text style={styles.menuItemText}>Preferências</Text>
-          </TouchableOpacity>
 
-          <TouchableOpacity style={styles.menuItem}>
-            <Ionicons name="lock-closed-outline" size={20} color="#007AFF" />
-            <Text style={styles.menuItemText}>Privacidade e Segurança</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.menuItem}>
-            <Ionicons name="help-circle-outline" size={20} color="#007AFF" />
-            <Text style={styles.menuItemText}>Ajuda</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.menuItem}>
-            <Ionicons name="information-circle-outline" size={20} color="#007AFF" />
-            <Text style={styles.menuItemText}>Sobre</Text>
-          </TouchableOpacity>
-        </View>
-
-        <TouchableOpacity style={styles.logoutButton}>
+        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
           <Ionicons name="log-out-outline" size={20} color="#fff" />
           <Text style={styles.logoutButtonText}>Sair da Conta</Text>
         </TouchableOpacity>
-      </ScrollView>
+      </View>
+      <Footer />
     </Container>
   );
 }
 
 const styles = StyleSheet.create({
   content: {
-    paddingBottom: 20,
-    gap: 24,
+    flex: 1,
+    gap: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    paddingTop: 80,
   },
   profileHeader: {
     alignItems: 'center',
@@ -95,6 +132,34 @@ const styles = StyleSheet.create({
   profileEmail: {
     fontSize: 14,
     color: '#666',
+  },
+  infoCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 16,
+    gap: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
+  },
+  infoLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#666',
+  },
+  infoValue: {
+    fontSize: 14,
+    color: '#1a1a1a',
+    fontWeight: '500',
   },
   statsContainer: {
     flexDirection: 'row',
