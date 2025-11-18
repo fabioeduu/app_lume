@@ -1,19 +1,28 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Container from './Container';
+import { Footer } from './Footer';
 
 function Home() {
   const router = useRouter();
 
   return (
     <Container>
-      <ScrollView contentContainerStyle={styles.content}>
+      <View style={styles.content}>
+        <View style={styles.logoContainer}>
+          <Image 
+            source={require('../../assets/logo.png')} 
+            style={styles.logo}
+            resizeMode="contain"
+          />
+        </View>
+
         <View style={styles.header}>
           <Text style={styles.title}>Bem-vindo ao Lume</Text>
           <Text style={styles.subtitle}>
-            Lume — apoio emocional inteligente para sua rotina no trabalho!
+            Apoio emocional inteligente para sua rotina no trabalho e no dia-a-dia!
           </Text>
         </View>
 
@@ -27,7 +36,7 @@ function Home() {
         <View style={styles.buttonContainer}>
           <TouchableOpacity
             style={styles.navButton}
-            onPress={() => router.push('/checkin')}
+            onPress={() => router.navigate('/checkin')}
           >
             <Text style={styles.buttonEmoji}>😊</Text>
             <Text style={styles.buttonText}>Check-in Emocional</Text>
@@ -35,7 +44,7 @@ function Home() {
 
           <TouchableOpacity
             style={styles.navButton}
-            onPress={() => router.push('/chat')}
+            onPress={() => router.navigate('/chat')}
           >
             <Text style={styles.buttonEmoji}>💬</Text>
             <Text style={styles.buttonText}>Coach IA</Text>
@@ -43,7 +52,7 @@ function Home() {
 
           <TouchableOpacity
             style={styles.navButton}
-            onPress={() => router.push('/perfil')}
+            onPress={() => router.navigate('/perfil')}
           >
             <Text style={styles.buttonEmoji}>👤</Text>
             <Text style={styles.buttonText}>Meu Perfil</Text>
@@ -58,34 +67,51 @@ function Home() {
             • Acompanhamento do perfil
           </Text>
         </View>
-      </ScrollView>
+      </View>
+      <Footer />
     </Container>
   );
 }
 
 const styles = StyleSheet.create({
   content: {
-    paddingBottom: 20,
-    gap: 16,
+    flex: 1,
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginTop: 60,
+    paddingTop: 8,
+    justifyContent: 'flex-start',
+  },
+  logoContainer: {
+    marginTop: -80,
+    alignItems: 'center',
+   
+  },
+  logo: {
+    width: 250,
+    height: 150,
   },
   header: {
     marginBottom: 8,
   },
   title: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: 'bold',
     color: '#1a1a1a',
-    marginBottom: 8,
+    marginBottom: 4,
+    textAlign: 'center',
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: 14,
     color: '#666',
+    textAlign: 'center',
   },
   card: {
     backgroundColor: '#fff',
     borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
+    padding: 14,
+    marginBottom: 8,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -93,23 +119,23 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   cardTitle: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
     color: '#007AFF',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   cardText: {
-    fontSize: 14,
+    fontSize: 13,
     color: '#555',
-    lineHeight: 20,
+    lineHeight: 18,
   },
   buttonContainer: {
-    gap: 12,
+    gap: 10,
   },
   navButton: {
     backgroundColor: '#fff',
     borderRadius: 12,
-    padding: 16,
+    padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -120,10 +146,10 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   buttonEmoji: {
-    fontSize: 32,
+    fontSize: 28,
   },
   buttonText: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
     color: '#1a1a1a',
     flex: 1,
