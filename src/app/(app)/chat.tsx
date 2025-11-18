@@ -1,4 +1,4 @@
-import Chat from '../../src/components/Chat';
+import Chat from '../../components/Chat';
 
 function ChatScreen() {
   return <Chat />;

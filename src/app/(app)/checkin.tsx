@@ -1,4 +1,4 @@
-import Checkin from '../../src/components/Checkin';
+import Checkin from '../../components/Checkin';
 
 function CheckinScreen() {
   return <Checkin />;

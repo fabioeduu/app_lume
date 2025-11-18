@@ -1,4 +1,4 @@
-import Perfil from '../../src/components/Perfil';
+import Perfil from '../../components/Perfil';
 
 function PerfilScreen() {
   return <Perfil />;

@@ -1,4 +1,4 @@
-import Welcome from '../../src/components/Welcome';
+import Welcome from '../../components/Welcome';
 
 function WelcomeScreen() {
   return <Welcome />;
