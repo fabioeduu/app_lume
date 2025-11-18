@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { AuthContextData, User } from '../types';
 import { useStorage } from '../hooks/useStorage';
-import { loginComAPI } from '../api/Api';
+import { validateLogin } from '../api/auth';
 
 const AuthContext = createContext<AuthContextData | null>(null);
 
@@ -17,11 +17,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
   
   useEffect(() => {
     async function loadUser() {
-      const token = await getItem('user_token');
+      const id = await getItem('user_token');
       const email = await getItem('user_email');
 
-      if (token && email) {
-        setUser({ token, email });
+      if (id && email) {
+        // For now, we just restore basic info. Full user data would require loading from storage
+        setUser({ 
+          id, 
+          email, 
+          nome: '',
+          cpf: '',
+          endereco: ''
+        });
       }
       setIsLoading(false);
     }
@@ -30,19 +37,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
 
   const login = async (email: string, pass: string) => {
-  
-    const userData = await loginComAPI(email, pass);
+    const userData = await validateLogin(email, pass);
     
     if (userData) {
-      
       setUser(userData);
-      await saveItem('user_token', userData.token); 
+      await saveItem('user_token', userData.id); 
       if (userData.email) {
         await saveItem('user_email', userData.email);
       }
     } else {
-      
-      throw new Error("Credenciais inválidas. Tente 'fiap@fiap.com' e '123'");
+      throw new Error('Credenciais inválidas. Verifique email e senha.');
+    }
+  };
+
+  const setLoggedUser = async (userData: User) => {
+    setUser(userData);
+    await saveItem('user_token', userData.id);
+    if (userData.email) {
+      await saveItem('user_email', userData.email);
     }
   };
 
@@ -55,7 +67,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, logout, setLoggedUser }}>
       {children}
     </AuthContext.Provider>
   );

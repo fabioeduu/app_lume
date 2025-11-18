@@ -22,7 +22,6 @@ const styles = StyleSheet.create({
   },
   container: { 
     flex: 1, 
-    padding: 16, 
     alignItems: 'stretch', 
     justifyContent: 'flex-start' 
   }

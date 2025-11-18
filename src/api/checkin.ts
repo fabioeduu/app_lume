@@ -64,3 +64,40 @@ export const countCheckins = async (): Promise<number> => {
   const checkins = await getAllCheckins();
   return checkins.length;
 };
+
+// Remover check-in
+export const deleteCheckin = async (id: string): Promise<void> => {
+  try {
+    const checkins = await getAllCheckins();
+    const filtered = checkins.filter(c => c.id !== id);
+    await AsyncStorage.setItem(CHECKINS_KEY, JSON.stringify(filtered));
+  } catch (error) {
+    console.error('Erro ao deletar check-in:', error);
+    throw error;
+  }
+};
+
+// Atualizar check-in
+export const updateCheckin = async (id: string, emotion: string, emotionLabel: string, notes: string): Promise<CheckinData | null> => {
+  try {
+    const checkins = await getAllCheckins();
+    const index = checkins.findIndex(c => c.id === id);
+    
+    if (index === -1) {
+      throw new Error('Check-in não encontrado');
+    }
+
+    checkins[index] = {
+      ...checkins[index],
+      emotion,
+      emotionLabel,
+      notes,
+    };
+
+    await AsyncStorage.setItem(CHECKINS_KEY, JSON.stringify(checkins));
+    return checkins[index];
+  } catch (error) {
+    console.error('Erro ao atualizar check-in:', error);
+    throw error;
+  }
+};

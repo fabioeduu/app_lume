@@ -10,10 +10,10 @@ interface FooterNavItem {
 }
 
 const navItems: FooterNavItem[] = [
-  { name: 'Home', icon: 'home', route: '/(app)/index' },
-  { name: 'Chat', icon: 'chatbubble', route: '/(app)/chat' },
-  { name: 'Check-in', icon: 'checkmark-circle', route: '/(app)/checkin' },
-  { name: 'Perfil', icon: 'person', route: '/(app)/perfil' },
+  { name: 'Menu', icon: 'home', route: '/' },
+  { name: 'Lume AI', icon: 'chatbubble', route: '/chat' },
+  { name: 'Check-in', icon: 'checkmark-circle', route: '/checkin' },
+  { name: 'Perfil', icon: 'person', route: '/perfil' },
 ];
 
 export function Footer() {
@@ -32,7 +32,7 @@ export function Footer() {
           <TouchableOpacity
             key={item.route}
             style={styles.navButton}
-            onPress={() => router.push(item.route as any)}
+            onPress={() => router.navigate(item.route as any)}
             activeOpacity={0.7}
           >
             <View style={[styles.iconContainer, active && styles.activeIconContainer]}>
