@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
   },
   registerButtonDisabled: { backgroundColor: '#ccc' },
   registerButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  loginLink: { color: '#000000ff', textAlign: 'center', marginTop: 16 },
+  loginLink: { color: '#000204ff', textAlign: 'center', marginTop: 16 },
 });
 
 export default Register;

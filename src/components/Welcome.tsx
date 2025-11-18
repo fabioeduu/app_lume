@@ -38,8 +38,8 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   logo: {
-    width: 400,
-    height: 300,
+    width: 350,
+    height: 200,
     marginBottom: 10,
   },
   title: {
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   button: {
-    backgroundColor: '#007AFF',
+    backgroundColor: '#007A',
     paddingVertical: 12,
     paddingHorizontal: 32,
     borderRadius: 8,
