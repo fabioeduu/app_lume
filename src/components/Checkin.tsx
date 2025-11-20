@@ -1,24 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Container from './Container';
 import { Footer } from './Footer';
-import { createCheckin, getTodayCheckins, deleteCheckin, updateCheckin } from '../api/checkin';
+import { createCheckin, getCheckinsByUser, deleteCheckin, CheckinData, CreateCheckinDTO, NivelDeEstresse } from '../api/checkin';
+import { useAuth } from '../context/AuthContext';
 
-type Emotion = { emoji: string; label: string; id: string };
-type CheckinType = {
-  id: string;
-  emotion: string;
-  emotionLabel: string;
-  notes?: string;
-  timestamp: string | number;
-};
+type Emotion = { emoji: string; label: string; id: string; nivel: NivelDeEstresse };
+type CheckinType = CheckinData;
 
-const EMOTIONS = [
-  { emoji: '😄', label: 'Feliz', id: 'happy' },
-  { emoji: '😐', label: 'Normal', id: 'normal' },
-  { emoji: '😔', label: 'Triste', id: 'sad' },
-  { emoji: '😤', label: 'Frustrado', id: 'frustrated' },
+//emoções para níveis de estresse
+const EMOTIONS: Emotion[] = [
+  { emoji: '😄', label: 'Feliz', id: 'feliz', nivel: 'BAIXO' },
+  { emoji: '😐', label: 'Normal', id: 'normal', nivel: 'LEVE' },
+  { emoji: '😔', label: 'Triste', id: 'triste', nivel: 'MEDIO' },
+  { emoji: '😤', label: 'Frustrado', id: 'frustrado', nivel: 'ALTO' },
+  { emoji: '😰', label: 'Ansioso', id: 'ansioso', nivel: 'MUITO_ALTO' },
 ];
 
 const EmotionSelector = ({ selected, onSelect, hideLabels = false }:
@@ -35,138 +32,118 @@ const EmotionSelector = ({ selected, onSelect, hideLabels = false }:
   </View>
 );
 
-const getEmoji = (id: string) => EMOTIONS.find(e => e.id === id)?.emoji || '';
+const getEmoji = (nivel: NivelDeEstresse) => {
+  const emotion = EMOTIONS.find(e => e.nivel === nivel);
+  return emotion?.emoji || '😐';
+};
+
+const getLabel = (nivel: NivelDeEstresse) => {
+  const emotion = EMOTIONS.find(e => e.nivel === nivel);
+  return emotion?.label || nivel;
+};
 
 const CheckinItem = ({
   item,
-  editingId,
-  editingEmotion,
-  editingNotes,
-  setEditingEmotion,
-  setEditingNotes,
-  onEditStart,
-  onSave,
-  onCancel,
   onDelete,
 }: {
   item: CheckinType;
-  editingId: string | null;
-  editingEmotion: string | null;
-  editingNotes: string;
-  setEditingEmotion: (id: string) => void;
-  setEditingNotes: (notes: string) => void;
-  onEditStart: (item: CheckinType) => void;
-  onSave: () => void;
-  onCancel: () => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: number) => void;
 }) => {
-  const isEditing = editingId === item.id;
   return (
     <View style={styles.historyItem}>
-      {isEditing ? (
-        <>
-          <Text style={styles.editLabel}>Editando - Selecione nova emoção:</Text>
-          <EmotionSelector selected={editingEmotion} onSelect={setEditingEmotion} hideLabels />
-          <TextInput style={[styles.notesInput, 
-            { marginBottom: 12 }]} multiline numberOfLines={3} 
-            value={editingNotes} onChangeText={setEditingNotes} />
-          <View style={styles.editButtonsContainer}>
-            <TouchableOpacity style={[styles.editButton, styles.saveButton]} onPress={onSave}>
-              <Text style={styles.editButtonText}>Salvar</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.editButton,
-               styles.cancelButton]} onPress={onCancel}>
-              <Text style={styles.editButtonText}>Cancelar</Text>
-            </TouchableOpacity>
-          </View>
-        </>
-      ) : (
-        <>
-          <View style={styles.historyItemHeader}>
-            <Text style={styles.historyItemEmoji}>{getEmoji(item.emotion)}</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.historyItemLabel}>{item.emotionLabel}</Text>
-              <Text style={styles.historyItemTime}>{new Date(item.timestamp)
-              .toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</Text>
-            </View>
-            <View style={styles.historyItemActions}>
-              <TouchableOpacity onPress={() => onEditStart(item)} style={styles.actionButton}>
-                <Ionicons name="pencil" size={18} color="#007AFF" />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => onDelete(item.id)} style={styles.actionButton}>
-                <Ionicons name="trash" size={18} color="#FF3B30" />
-              </TouchableOpacity>
-            </View>
-          </View>
-          {item.notes && <Text style={styles.historyItemNotes}>{item.notes}</Text>}
-        </>
-      )}
+      <View style={styles.historyItemHeader}>
+        <Text style={styles.historyItemEmoji}>{getEmoji(item.nivelEmocional)}</Text>
+        <View style={{ flex: 1 }}> 
+          <Text style={styles.historyItemLabel}>Nível: {getLabel(item.nivelEmocional)}</Text>
+          <Text style={styles.historyItemTime}>
+  {new Date(item.dataHora).toLocaleString('pt-BR')}
+</Text>
+        </View>
+        <View style={styles.historyItemActions}>
+          <TouchableOpacity onPress={() => onDelete(item.id)} style={styles.actionButton}>
+            <Ionicons name="trash" size={18} color="#FF3B30" />
+          </TouchableOpacity>
+        </View>
+      </View>
     </View>
   );
 };
 
 function Checkin() {
+  const { user } = useAuth();
   const [selectedEmotion, setSelectedEmotion] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [checkins, setCheckins] = useState<CheckinType[]>([]);
   const [showHistory, setShowHistory] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editingEmotion, setEditingEmotion] = useState<string | null>(null);
-  const [editingNotes, setEditingNotes] = useState('');
 
   useEffect(() => {
-    loadTodayCheckins();
-  }, []);
+    if (user?.id) {
+      loadTodayCheckins();
+    }
+  }, [user]);
 
   const loadTodayCheckins = async () => {
+    if (!user?.id) return;
     try {
-      const today = await getTodayCheckins();
-      setCheckins(today);
+      const allCheckins = await getCheckinsByUser(user.id);
+        const today = new Date().toISOString().split('T')[0];
+      const todayCheckins = allCheckins.filter(c => {
+        const checkinDate = new Date(c.dataHora).toISOString().split('T')[0];
+        return checkinDate === today;
+      });
+      setCheckins(todayCheckins);
     } catch (error) {
-      console.error(error);
+      console.error('Erro ao carregar checkins:', error);
+       setCheckins([]);
     }
   };
 
   const handleCheckIn = async () => {
     if (!selectedEmotion) return Alert.alert('Erro', 'Selecione uma emoção');
+    
+    if (!user) {
+      return Alert.alert('Erro', 'Usuário não autenticado. Faça login novamente.');
+    }
+    
+    if (!user.id || user.id === 0) {
+      return Alert.alert('Erro', 'ID de usuário inválido. Faça login novamente.');
+    }
+    
     setIsLoading(true);
     try {
-      const emotion = EMOTIONS.find(e => e.id === selectedEmotion);
-      if (!emotion) return;
-      await createCheckin(selectedEmotion, emotion.label, notes);
+      const emocaoSelecionada = EMOTIONS.find(e => e.id === selectedEmotion);
+      const checkinData: CreateCheckinDTO = {
+        userId: user.id,
+        dataHora: new Date().toISOString(),
+        nivelEmocional: emocaoSelecionada?.nivel || 'MEDIO'
+      };
+      console.log('Enviando checkin:', checkinData);
+      await createCheckin(checkinData);
       Alert.alert('Sucesso', 'Check-in registrado!');
       setSelectedEmotion(null);
       setNotes('');
       loadTodayCheckins();
-    } catch {
-      Alert.alert('Erro', 'Falha ao registrar check-in.');
+    } catch (error: any) {
+      console.error('Erro ao criar checkin:', error);
+      
+      if (error.response?.status === 403) {
+        Alert.alert(
+          'Backend Indisponível',
+          'O servidor backend não está acessível no momento.',
+          [{ text: 'OK' }]
+        );
+      } else if (error.response?.status === 401) {
+        Alert.alert('Erro', 'Sessão expirada. Faça login novamente.');
+      } else {
+        Alert.alert('Erro', 'Falha ao registrar check-in. Verifique sua conexão.');
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleEditStart = (c: CheckinType) => {
-    setEditingId(c.id);
-    setEditingEmotion(c.emotion);
-    setEditingNotes(c.notes || '');
-  };
-
-  const handleEditSave = async () => {
-    if (!editingId || !editingEmotion) return;
-    try {
-      const emotion = EMOTIONS.find(e => e.id === editingEmotion);
-      if (!emotion) return;
-      await updateCheckin(editingId, editingEmotion, emotion.label, editingNotes);
-      Alert.alert('Sucesso', 'Check-in atualizado!');
-      setEditingId(null);
-      loadTodayCheckins();
-    } catch {
-      Alert.alert('Erro', 'Falha ao atualizar.');
-    }
-  };
-
-  const handleDelete = (id: string) => {
+  const handleDelete = (id: number) => {
     Alert.alert('Remover', 'Deseja remover este check-in?', [
       { text: 'Cancelar', style: 'cancel' },
       {
@@ -176,7 +153,8 @@ function Checkin() {
           try {
             await deleteCheckin(id);
             loadTodayCheckins();
-          } catch {
+          } catch (error) {
+            console.error('Erro ao deletar:', error);
             Alert.alert('Erro', 'Falha ao remover.');
           }
         },
@@ -186,37 +164,41 @@ function Checkin() {
 
   return (
     <Container>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.subtitle}>Como você está se sentindo hoje?</Text>
-        <EmotionSelector selected={selectedEmotion} onSelect={setSelectedEmotion} />
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Notas Adicionais</Text>
-          <TextInput style={styles.notesInput} 
-          multiline placeholder="Descreva brevemente como você está..." 
-          value={notes} onChangeText={setNotes} />
-        </View>
-        <TouchableOpacity style={[styles.button, isLoading && styles.buttonDisabled]} onPress={handleCheckIn} disabled={isLoading}>
-          <Text style={styles.buttonText}>{isLoading ? 'Registrando...' : 'Registrar Check-in'}</Text>
-        </TouchableOpacity>
-        {checkins.length > 0 && (
-          <TouchableOpacity style={styles.historyToggle} 
-          onPress={() => setShowHistory(!showHistory)}>
-            <Text style={styles.historyToggleText}>{showHistory ? 'Ocultar' : 'Ver'} Check-ins ({checkins.length})</Text>
-          </TouchableOpacity>
-        )}
-        {showHistory && (
-          <View style={styles.historyContainer}>
-            <Text style={styles.historyTitle}>Check-ins de Hoje</Text>
-            {checkins.map(c => (
-              <CheckinItem key={c.id} item={c} editingId={editingId}
-               editingEmotion={editingEmotion} editingNotes={editingNotes} setEditingEmotion={setEditingEmotion} 
-              setEditingNotes={setEditingNotes} onEditStart={handleEditStart} 
-              onSave={handleEditSave} onCancel={() => setEditingId(null)} 
-              onDelete={handleDelete} />
-            ))}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 40}
+      >
+        <ScrollView contentContainerStyle={styles.content}>
+          <Text style={styles.title}>Check-in Emocional</Text>
+          <Text style={styles.subtitle}>Como você está se sentindo hoje?</Text>
+          <EmotionSelector selected={selectedEmotion} onSelect={setSelectedEmotion} />
+          
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}> Como se sente? </Text>
+            <TextInput style={styles.notesInput} 
+            multiline placeholder="Descreva brevemente como você está..." 
+            value={notes} onChangeText={setNotes} />
           </View>
-        )}
-      </ScrollView>
+          <TouchableOpacity style={[styles.button, isLoading && styles.buttonDisabled]} onPress={handleCheckIn} disabled={isLoading}>
+            <Text style={styles.buttonText}>{isLoading ? 'Registrando...' : 'Registrar Check-in'}</Text>
+          </TouchableOpacity>
+          {checkins.length > 0 && (
+            <TouchableOpacity style={styles.historyToggle} 
+            onPress={() => setShowHistory(!showHistory)}>
+              <Text style={styles.historyToggleText}>{showHistory ? 'Ocultar' : 'Ver'} Check-ins ({checkins.length})</Text>
+            </TouchableOpacity>
+          )}
+          {showHistory && (
+            <View style={styles.historyContainer}>
+              <Text style={styles.historyTitle}>Check-ins de Hoje</Text>
+              {checkins.map(c => (
+                <CheckinItem key={c.id} item={c} onDelete={handleDelete} />
+              ))}
+            </View>
+          )}
+        </ScrollView>
+      </KeyboardAvoidingView>
       <Footer />
     </Container>
   );
@@ -230,6 +212,13 @@ const styles = StyleSheet.create({
     padding: 16,
     marginTop: 80,
     paddingBottom: 40,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#333',
+    textAlign: 'center',
+    marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
@@ -271,6 +260,35 @@ const styles = StyleSheet.create({
     borderLeftColor: '#555a5fff',
   },
   cardTitle: { fontSize: 13, fontWeight: '600', marginBottom: 10 },
+
+  intensidadeContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    justifyContent: 'center',
+  },
+  intensidadeButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#f0f0f0',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  intensidadeButtonSelected: {
+    backgroundColor: '#007AFF',
+    borderColor: '#005BBB',
+  },
+  intensidadeText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#666',
+  },
+  intensidadeTextSelected: {
+    color: '#fff',
+  },
 
   notesInput: {
     backgroundColor: '#fff',
@@ -331,7 +349,7 @@ const styles = StyleSheet.create({
   editLabel: { fontSize: 12, fontWeight: '600', marginBottom: 10 },
   editButtonsContainer: { flexDirection: 'row', gap: 8 },
   editButton: { flex: 1, paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
-  saveButton: { backgroundColor: '#007AFF' },
+  saveButton: { backgroundColor: '#555a5fff' },
   cancelButton: { backgroundColor: '#999' },
   editButtonText: { color: '#fff', fontSize: 13, fontWeight: '600' },
 });
