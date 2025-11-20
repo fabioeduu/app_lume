@@ -56,8 +56,8 @@ const CheckinItem = ({
         <View style={{ flex: 1 }}> 
           <Text style={styles.historyItemLabel}>Nível: {getLabel(item.nivelEmocional)}</Text>
           <Text style={styles.historyItemTime}>
-  {new Date(item.dataHora).toLocaleString('pt-BR')}
-</Text>
+          {new Date(item.dataHora).toLocaleString('pt-BR')}
+        </Text>
         </View>
         <View style={styles.historyItemActions}>
           <TouchableOpacity onPress={() => onDelete(item.id)} style={styles.actionButton}>
