@@ -144,7 +144,7 @@ function Chat() {
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardAvoidingView}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 80}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 40 }
       >
 
       <ScrollView
