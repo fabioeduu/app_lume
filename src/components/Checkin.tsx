@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   intensidadeButtonSelected: {
-    backgroundColor: '#007AFF',
+    backgroundColor: '#385d83ff',
     borderColor: '#005BBB',
   },
   intensidadeText: {

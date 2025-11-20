@@ -14,20 +14,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const { getItem, saveItem, removeItem } = useStorage();
 
-  
   useEffect(() => {
     async function loadUser() {
       const id = await getItem('user_token');
       const email = await getItem('user_email');
 
       if (id && email) {
-        // For now, we just restore basic info. Full user data would require loading from storage
         setUser({ 
-          id, 
+          id: parseInt(id), 
           email, 
           nome: '',
-          cpf: '',
-          endereco: ''
+          idade: 0
         });
       }
       setIsLoading(false);
@@ -41,7 +38,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     
     if (userData) {
       setUser(userData);
-      await saveItem('user_token', userData.id); 
+      await saveItem('user_token', userData.id.toString()); 
       if (userData.email) {
         await saveItem('user_email', userData.email);
       }
@@ -52,7 +49,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const setLoggedUser = async (userData: User) => {
     setUser(userData);
-    await saveItem('user_token', userData.id);
+    await saveItem('user_token', userData.id.toString());
     if (userData.email) {
       await saveItem('user_email', userData.email);
     }
