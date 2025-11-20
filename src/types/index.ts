@@ -1,10 +1,9 @@
 export interface User {  
-    id: string;
+    id: number;
     nome: string;
     email: string;
-    cpf: string;
-    endereco: string;
-    senha?: string;
+    password?: string;
+    idade: number;
 }
 
 export interface AuthContextData {
