@@ -3,16 +3,15 @@ import { View, Text, TextInput, StyleSheet, Alert, ScrollView, TouchableOpacity,
 import { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { createUser, emailExists } from '../api/auth';
+import { createUser } from '../api/auth';
 
 function Register() {
   const [form, setForm] = useState({
     nome: '',
     email: '',
-    cpf: '',
-    endereco: '',
-    senha: '',
-    confirmaSenha: '',
+    idade: '',
+    password: '',
+    confirmPassword: '',
   });
 
   const [isLoading, setIsLoading] = useState(false);
@@ -21,28 +20,21 @@ function Register() {
   const updateForm = (key: string, value: string) =>
     setForm({ ...form, [key]: value });
 
-  const formatCPF = (text: string) =>
-    text
-      .replace(/\D/g, '')
-      .replace(/(\d{3})(\d)/, '$1.$2')
-      .replace(/(\d{3})(\d)/, '$1.$2')
-      .replace(/(\d{3})(\d{2})$/, '$1-$2')
-      .slice(0, 14);
-
   const validate = () => {
-    const { nome, email, cpf, endereco, senha, confirmaSenha } = form;
+    const { nome, email, idade, password, confirmPassword } = form;
 
-    if (!nome || !email || !cpf || !endereco || !senha || !confirmaSenha)
+    if (!nome || !email || !idade || !password || !confirmPassword)
       return 'Preencha todos os campos';
 
-    if (senha !== confirmaSenha)
+    if (password !== confirmPassword)
       return 'As senhas não conferem';
 
-    if (senha.length < 6)
+    if (password.length < 6)
       return 'A senha deve ter no mínimo 6 caracteres';
 
-    if (cpf.replace(/\D/g, '').length !== 11)
-      return 'CPF deve conter 11 dígitos';
+    const idadeNum = parseInt(idade);
+    if (isNaN(idadeNum) || idadeNum < 18 || idadeNum > 120)
+      return 'Idade deve estar entre 18 e 120 anos';
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       return 'Email inválido';
@@ -57,22 +49,27 @@ function Register() {
     setIsLoading(true);
 
     try {
-      const emailTaken = await emailExists(form.email);
-      if (emailTaken) return Alert.alert('Erro', 'Este email já está cadastrado');
-
       await createUser({
         nome: form.nome.trim(),
         email: form.email.trim(),
-        cpf: form.cpf.replace(/\D/g, ''),
-        endereco: form.endereco.trim(),
-        senha: form.senha,
+        idade: parseInt(form.idade),
+        password: form.password,
       });
 
-      Alert.alert('Sucesso', 'Cadastro realizado com sucesso!');
-      router.navigate('/(auth)');
+      Alert.alert('Sucesso', 'Cadastro realizado com sucesso!', [
+        {
+          text: 'OK',
+          onPress: () => router.navigate('/(auth)')
+        }
+      ]);
       
-    } catch (err) {
-      Alert.alert('Erro', err instanceof Error ? err.message : 'Erro ao cadastrar');
+    } catch (err: any) {
+      // Se for erro 409, esse email já existe
+      if (err.response?.status === 409) {
+        Alert.alert('Erro', 'Este email já está cadastrado');
+      } else {
+        Alert.alert('Erro', err.response?.data?.message || 'Erro ao cadastrar. Verifique sua conexão.');
+      }
     } finally {
       setIsLoading(false);
     }
@@ -118,32 +115,22 @@ function Register() {
         
         <TextInput 
           style={styles.input} 
-          placeholder="CPF" 
+          placeholder="Idade" 
           placeholderTextColor="#999"
-          value={form.cpf} 
-          onChangeText={(t: string) => updateForm('cpf', formatCPF(t))}
+          value={form.idade} 
+          onChangeText={(t: string) => updateForm('idade', t.replace(/\D/g, ''))}
           keyboardType="numeric" 
-          maxLength={14}
+          maxLength={3}
           editable={!isLoading}
         />
         
-        <TextInput 
-          style={[styles.input, { height: 80 }]} 
-          placeholder="Endereço" 
-          placeholderTextColor="#999"
-          value={form.endereco} 
-          onChangeText={(t: string) => updateForm('endereco', t)}
-          multiline
-          editable={!isLoading}
-        />
-
         <TextInput 
           style={styles.input} 
           placeholder="Senha" 
           placeholderTextColor="#999"
           secureTextEntry 
-          value={form.senha} 
-          onChangeText={(t: string) => updateForm('senha', t)}
+          value={form.password} 
+          onChangeText={(t: string) => updateForm('password', t)}
           editable={!isLoading}
         />
         
@@ -152,8 +139,8 @@ function Register() {
           placeholder="Confirmar Senha" 
           placeholderTextColor="#999"
           secureTextEntry 
-          value={form.confirmaSenha} 
-          onChangeText={(t: string) => updateForm('confirmaSenha', t)}
+          value={form.confirmPassword} 
+          onChangeText={(t: string) => updateForm('confirmPassword', t)}
           editable={!isLoading}
         />
 
