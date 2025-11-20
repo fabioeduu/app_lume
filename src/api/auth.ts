@@ -120,26 +120,10 @@ export const isAuthenticated = async (): Promise<boolean> => {
 };
 
 // Buscar perfil do usuário por id
-export const getUserById = async (id: number): Promise<User | null> => {
-  const response = await api.get(`/usuarios/${id}`);
-  return response.data || null;
-};
 
 // Atualizar perfil do usuário
-export const updateUser = async (
-  id: number,
-  userData: Partial<Omit<User, 'id'>>
-): Promise<User | null> => {
-  const response = await api.put(`/usuarios/${id}`, userData);
-  return response.data || null;
-};
 
 // Deletar conta do usuário
-export const deleteUser = async (id: number): Promise<boolean> => {
-  await api.delete(`/usuarios/${id}`);
-  await logout(); // Remove token deletar conta
-  return true;
-};
 
 // Exporta a instância do axios para uso em outros serviços
 export default api;

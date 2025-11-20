@@ -1,12 +1,8 @@
-// api/geminiService.ts
-
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { GeminiRequest, GeminiResponse } from '../types/chat';
 
 const API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY || 'your_api_key_here';
 const MODEL_ID = process.env.EXPO_PUBLIC_GEMINI_MODEL || 'gemini-2.0-flash';
 
-// Respostas padrão do coach para quando API falhar
 const fallbackResponses = [
   'Entendo como você se sente. Isso é completamente válido. A validação de nossas emoções é o primeiro passo para o bem-estar. 💜',
   'Obrigado por compartilhar isso comigo. Reconhecer e nomear o que sentimos é um ato de coragem e auto-compaixão.',
@@ -21,9 +17,7 @@ const fallbackResponses = [
 let fallbackIndex = 0;
 
 export const geminiService = {
-  /**
-   * Sends a message to Gemini AI using Google\'s official SDK
-   */
+
   async sendMessage(conversationHistory: Array<{ role: string; parts: string }>): Promise<string> {
     try {
       if (!API_KEY || API_KEY === 'your_api_key_here') {
@@ -36,18 +30,19 @@ export const geminiService = {
       const genAI = new GoogleGenerativeAI(API_KEY);
       const model = genAI.getGenerativeModel({ 
         model: MODEL_ID,
-        systemInstruction: `You are Lume, a compassionate emotional wellness coach and AI companion. Your role is to:
-1. Listen empathetically to the user's feelings and concerns
-2. Provide supportive and constructive guidance on emotional wellbeing
-3. Suggest emotional check-ins when appropriate
-4. Encourage healthy coping mechanisms
-5. Never provide medical advice - always recommend professional help for serious concerns
-6. Keep responses concise (2-3 sentences usually) and warm
-7. Use the user's preferred language (Portuguese or English)
-Remember: You're their personal wellness coach, not a therapist. Be supportive, understanding, and gently guide them toward better emotional awareness.`
+        systemInstruction: `Você é o Lume, um coach de bem-estar emocional compassivo e companheiro de IA. Seu papel é:
+1. Ouvir com empatia os sentimentos e preocupações do usuário
+2. Fornecer orientação construtiva e de apoio sobre bem-estar emocional
+3. Sugerir check-ins emocionais quando apropriado
+4. Incentivar mecanismos saudáveis de enfrentamento
+5. Nunca fornecer aconselhamento médico - sempre recomendar ajuda profissional para preocupações sérias
+6. Manter respostas concisas (geralmente 2-3 frases) e calorosas
+7. Usar português brasileiro
+8. Incorporar emojis relevantes para transmitir tom e emoção
+9. Manter sempre um tom amigável e acolhedor
+Lembre-se: Você é o coach pessoal de bem-estar deles, não um terapeuta. Seja solidário, compreensivo e guie-os gentilmente para uma melhor consciência emocional.`
       });
 
-      // Separate history (all but last message) from the current message
       const history = conversationHistory.slice(0, -1).map(msg => ({
         role: msg.role,
         parts: [{ text: msg.parts }],
@@ -70,12 +65,10 @@ Remember: You're their personal wellness coach, not a therapist. Be supportive, 
     } catch (error: any) {
       console.error('Erro da API Gemini:', error);
 
-      // Se for erro de configuração da chave, mostrar mensagem específica
       if (error?.message?.includes('API key')) {
         throw error;
       }
 
-      // Para qualquer outro erro, usar resposta de fallback
       const response = fallbackResponses[fallbackIndex % fallbackResponses.length];
       fallbackIndex++;
       console.warn('Usando resposta alternativa devido a erro da API:', error?.message);
