@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import Container from './Container';
 import { Footer } from './Footer';
 import { useAuth } from '../context/AuthContext';
-import { getAllCheckins, countCheckins } from '../api/checkin';
+import { getCheckinsByUser } from '../api/checkin';
 import { loadChatHistory } from '../api/chat';
 
 function Perfil() {
@@ -16,22 +16,31 @@ function Perfil() {
   const [conversasCount, setConversasCount] = useState(0);
 
   useEffect(() => {
-    loadStats();
-  }, []);
+    if (user?.id) {
+      loadStats();
+    }
+  }, [user]);
 
   const loadStats = async () => {
+    if (!user?.id) return;
+    
     try {
-      const total = await countCheckins();
-      setCheckinCount(total);
+      // Buscar checkins do usuário
+      const userCheckins = await getCheckinsByUser(user.id);
+      setCheckinCount(userCheckins.length);
 
-      const allCheckins = await getAllCheckins();
-      const diasUnicos = new Set(allCheckins.map(c => c.date));
+      // Calcular dias únicos usando dataHora
+      const diasUnicos = new Set(
+        userCheckins.map(c => new Date(c.dataHora).toISOString().split('T')[0])
+      );
       setDiasAtivos(diasUnicos.size);
 
+      // Buscar histórico de chat
       const chatHistory = await loadChatHistory();
       setConversasCount(chatHistory.length);
     } catch (error) {
       console.error('Erro ao carregar stats:', error);
+      // Se der erro, manter valores padrão (0)
     }
   };
 
@@ -62,12 +71,8 @@ function Perfil() {
 
         <View style={styles.infoCard}>
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>CPF:</Text>
-            <Text style={styles.infoValue}>{user?.cpf || 'Não informado'}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Endereço:</Text>
-            <Text style={styles.infoValue}>{user?.endereco || 'Não informado'}</Text>
+            <Text style={styles.infoLabel}>Idade:</Text>
+            <Text style={styles.infoValue}>{user?.idade || 'Não informado'}</Text>
           </View>
         </View>
 
