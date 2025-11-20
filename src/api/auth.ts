@@ -107,23 +107,14 @@ export const validateLogin = async (
     idade: 0
   };
 };
-
 // Logout
 export const logout = async (): Promise<void> => {
   await AsyncStorage.removeItem(AUTH_TOKEN_KEY);
 };
-
 // Verificar se autenticado
 export const isAuthenticated = async (): Promise<boolean> => {
   const token = await AsyncStorage.getItem(AUTH_TOKEN_KEY);
   return !!token;
 };
 
-// Buscar perfil do usuário por id
-
-// Atualizar perfil do usuário
-
-// Deletar conta do usuário
-
-// Exporta a instância do axios para uso em outros serviços
 export default api;
