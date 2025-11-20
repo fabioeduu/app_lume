@@ -1,5 +1,3 @@
-// api/chatService.ts
-
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Message } from '../types/chat';
 import { geminiService } from './gemini';
