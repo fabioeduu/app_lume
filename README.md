@@ -197,6 +197,8 @@ O app utiliza navegação por abas (tabs) após autenticação:
 Assista ao vídeo completo demonstrando todas as funcionalidades:
 [Link para o vídeo no YouTube](https://youtube.com/shorts/i_dS60YW3kY)
 
+https://youtube.com/shorts/i_dS60YW3kY
+
 ## Requisitos FIAP Atendidos
 
 - ✅ **5+ Telas** - 6 telas implementadas (Welcome, Login, Registro, Check-in, Chat, Perfil)
