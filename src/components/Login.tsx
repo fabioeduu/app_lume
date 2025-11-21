@@ -23,11 +23,13 @@ function Login() {
     try {
       const user = await validateLogin(email, pass);
       
-      if (user) {
-     
-        const { senha, ...userWithoutPassword } = user;
-        
+      console.log('User retornado do login:', user);
       
+      if (user) {
+       
+        const { password, ...userWithoutPassword } = user;
+        
+        console.log('Salvando usuário no contexto:', userWithoutPassword);
         await setLoggedUser(userWithoutPassword);
         
         Alert.alert('Sucesso', `Bem-vindo ${user.nome}!`);
@@ -37,7 +39,8 @@ function Login() {
         Alert.alert('Erro', 'Email ou senha incorretos');
       }
     } catch (error) {
-      Alert.alert('Erro', 'Erro ao fazer login');
+      console.error('Erro no login:', error);
+      Alert.alert('Erro', 'Erro ao fazer login. Verifique sua conexão.');
     } finally {
       setIsLoading(false);
     }
