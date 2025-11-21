@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#007AFF',
+    color: '#7c3aed',
     marginBottom: 6,
   },
   cardText: {
