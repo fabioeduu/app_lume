@@ -87,12 +87,11 @@ function Checkin() {
     if (!user?.id) return;
     try {
       const allCheckins = await getCheckinsByUser(user.id);
-        const today = new Date().toISOString().split('T')[0];
-      const todayCheckins = allCheckins.filter(c => {
-        const checkinDate = new Date(c.dataHora).toISOString().split('T')[0];
-        return checkinDate === today;
-      });
-      setCheckins(todayCheckins);
+     
+      const sortedCheckins = allCheckins.sort((a, b) => 
+        new Date(b.dataHora).getTime() - new Date(a.dataHora).getTime()
+      );
+      setCheckins(sortedCheckins);
     } catch (error) {
       console.error('Erro ao carregar checkins:', error);
        setCheckins([]);
@@ -186,12 +185,12 @@ function Checkin() {
           {checkins.length > 0 && (
             <TouchableOpacity style={styles.historyToggle} 
             onPress={() => setShowHistory(!showHistory)}>
-              <Text style={styles.historyToggleText}>{showHistory ? 'Ocultar' : 'Ver'} Check-ins ({checkins.length})</Text>
+              <Text style={styles.historyToggleText}>{showHistory ? 'Ocultar' : 'Ver'} Checkin ({checkins.length})</Text>
             </TouchableOpacity>
           )}
           {showHistory && (
             <View style={styles.historyContainer}>
-              <Text style={styles.historyTitle}>Check-ins de Hoje</Text>
+              <Text style={styles.historyTitle}>Histórico de Check-ins</Text>
               {checkins.map(c => (
                 <CheckinItem key={c.id} item={c} onDelete={handleDelete} />
               ))}
