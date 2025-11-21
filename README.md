@@ -184,7 +184,7 @@ O aplicativo implementa operações CRUD completas:
 | Check-ins | ✅ Novo | ✅ Histórico | ✅ Edição | ✅ Remoção |
 | Chat | ✅ Mensagem | ✅ Histórico | - | ✅ Remoção |
 
-## Navegação
+## 🗺️ Navegação
 
 O app utiliza navegação por abas (tabs) após autenticação:
 - **Chat** - Acesso ao chat de suporte
@@ -197,21 +197,7 @@ O app utiliza navegação por abas (tabs) após autenticação:
 Assista ao vídeo completo demonstrando todas as funcionalidades:
 [Link para o vídeo no YouTube](https://youtube.com/shorts/i_dS60YW3kY)
 
-<<<<<<< HEAD
-https://youtube.com/shorts/i_dS60YW3kY
 
-## Requisitos FIAP Atendidos
-
-- ✅ **5+ Telas** - 6 telas implementadas (Welcome, Login, Registro, Check-in, Chat, Perfil)
-- ✅ **CRUD com API** - Operações completas com backend Java Spring Boot
-- ✅ **Navegação por Abas** - Sistema de tabs para navegação principal
-- ✅ **Autenticação** - Sistema de login e registro seguro
-- ✅ **AsyncStorage** - Persistência de dados e funcionamento offline
-- ✅ **Documentação** - README completo e comentários no código
-- ✅ **Vídeo Demonstrativo** - Vídeo no YouTube
-
-=======
->>>>>>> e8b1f23 (readmi)
 ## Autores
 
 Fabio H S Eduardo - RM560416
