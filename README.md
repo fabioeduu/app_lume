@@ -197,6 +197,7 @@ O app utiliza navegação por abas (tabs) após autenticação:
 Assista ao vídeo completo demonstrando todas as funcionalidades:
 [Link para o vídeo no YouTube](https://youtube.com/shorts/i_dS60YW3kY)
 
+<<<<<<< HEAD
 https://youtube.com/shorts/i_dS60YW3kY
 
 ## Requisitos FIAP Atendidos
@@ -209,6 +210,8 @@ https://youtube.com/shorts/i_dS60YW3kY
 - ✅ **Documentação** - README completo e comentários no código
 - ✅ **Vídeo Demonstrativo** - Vídeo no YouTube
 
+=======
+>>>>>>> e8b1f23 (readmi)
 ## Autores
 
 Fabio H S Eduardo - RM560416
