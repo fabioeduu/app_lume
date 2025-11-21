@@ -195,7 +195,7 @@ O app utiliza navegação por abas (tabs) após autenticação:
 ## Vídeo Demonstrativo
 
 Assista ao vídeo completo demonstrando todas as funcionalidades:
-[Link para o vídeo no YouTube]()
+[Link para o vídeo no YouTube](https://youtube.com/shorts/i_dS60YW3kY)
 
 ## Requisitos FIAP Atendidos
 
