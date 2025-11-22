@@ -135,7 +135,7 @@ Crie um arquivo `.env` na raiz do projeto (se necessário):
 ```
 API_BASE_URL=http://localhost:8080  # URL do backend local
 # ou
-API_BASE_URL=https://seu-backend.render.com  # URL do backend em produção
+API_BASE_URL=https://lumejava.onrender.com  # URL do backend em produção
 ```
 
 ### AsyncStorage (Modo Offline)
